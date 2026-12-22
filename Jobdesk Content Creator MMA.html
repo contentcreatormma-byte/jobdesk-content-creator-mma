@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jobdesk Content Creator MMA</title>
+<style>
+:root{--navy:#142b4a;--blue:#245b91;--gold:#f2c94c;--bg:#f3f6fa;--ink:#1c2b3a;--muted:#718096}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#10243e,#245b91);color:white;padding:34px 22px 56px}
+.wrap{max-width:920px;margin:auto}.topline{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#cbd8e8;font-weight:700}
+h1{font-size:clamp(26px,5vw,38px);margin:10px 0 8px}.sub{margin:0;color:#d8e4f1}
+main{max-width:920px;margin:-30px auto 50px;padding:0 18px}
+.panel{background:white;border-radius:18px;padding:22px;box-shadow:0 12px 35px #1b355014}
+.addrow{display:flex;gap:10px;margin-bottom:20px}.addrow input{flex:1;min-width:0;border:1px solid #d9e1ea;border-radius:10px;padding:14px;font-size:15px;outline:none}.addrow input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #245b9118}
+button{border:0;border-radius:10px;padding:0 20px;background:var(--gold);color:#26364a;font-weight:800;font-size:14px;cursor:pointer}button:hover{filter:brightness(.96)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}.stat{background:#f4f7fb;border-radius:10px;padding:10px 14px;font-size:13px;color:#526174}.stat strong{color:var(--navy);font-size:16px;margin-right:5px}
+.task{display:flex;align-items:center;gap:14px;padding:15px 4px;border-top:1px solid #edf1f5}.task:first-child{border-top:0}.taskname{flex:1;overflow-wrap:anywhere;font-weight:600}.task.done .taskname{color:#8793a2;text-decoration:line-through}
+select{border:1px solid #d9e1ea;border-radius:9px;padding:9px 30px 9px 10px;background:white;color:#34465a;font-weight:650;cursor:pointer}
+.delete{background:#fff0f0;color:#c64a4a;padding:9px 12px;font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:35px 10px}.empty span{display:block;font-size:30px;margin-bottom:8px}
+.footer{text-align:center;color:#8a96a5;font-size:12px;margin-top:18px}
+@media(max-width:560px){.addrow{flex-wrap:wrap}.addrow input{flex-basis:100%}.addrow button{padding:13px 18px}.task{gap:8px;flex-wrap:wrap}.taskname{flex-basis:calc(100% - 10px)}.task select{margin-left:24px;flex:1}.delete{margin-left:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="topline">MMA • Content Team</div><h1>Jobdesk Content Creator</h1><p class="sub">Catat pekerjaan, pantau progres, dan selesaikan satu per satu.</p></div></header>
+<main><section class="panel">
+<form class="addrow" id="addForm"><input id="taskInput" maxlength="180" placeholder="Tulis jobdesk baru..." aria-label="Jobdesk baru" required><button type="submit">＋ Tambah Jobdesk</button></form>
+<div class="stats"><div class="stat"><strong id="total">0</strong>Total jobdesk</div><div class="stat"><strong id="pending">0</strong>Pending</div><div class="stat"><strong id="done">0</strong>Done</div></div>
+<div id="tasks"></div>
+</section><div class="footer">Jobdesk Content Creator MMA · Data tersimpan di browser perangkat ini</div></main>
+<script>
+const KEY='mma_content_creator_jobdesk_v1';
+let tasks=[];
+try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(tasks))tasks=[]}catch(e){tasks=[]}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(tasks));render()}
+function render(){
+ $('total').textContent=tasks.length;
+ $('pending').textContent=tasks.filter(t=>t.status==='Pending').length;
+ $('done').textContent=tasks.filter(t=>t.status==='Done').length;
+ const root=$('tasks');root.innerHTML='';
+ if(!tasks.length){root.innerHTML='<div class="empty"><span>📝</span>Belum ada jobdesk. Tambahkan pekerjaan pertamamu!</div>';return}
+ tasks.forEach(task=>{
+  const row=document.createElement('div');row.className='task'+(task.status==='Done'?' done':'');
+  const name=document.createElement('div');name.className='taskname';name.textContent=task.name;
+  const select=document.createElement('select');select.setAttribute('aria-label','Status '+task.name);
+  ['Pending','Done'].forEach(s=>{const op=document.createElement('option');op.value=s;op.textContent=s;op.selected=task.status===s;select.appendChild(op)});
+  select.addEventListener('change',()=>{task.status=select.value;save()});
+  const del=document.createElement('button');del.className='delete';del.textContent='Hapus';del.addEventListener('click',()=>{if(confirm('Hapus jobdesk ini?')){tasks=tasks.filter(t=>t.id!==task.id);save()}});
+  row.append(name,select,del);root.appendChild(row);
+ });
+}
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const name=$('taskInput').value.trim();if(!name)return;tasks.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,status:'Pending'});$('taskInput').value='';save();$('taskInput').focus()});
+render();
+</script>
+</body></html>
